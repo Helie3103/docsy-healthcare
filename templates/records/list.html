@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}My Medical Records{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">My Medical Records</h1>
+    <p class="text-gray-500 text-sm mt-1">All your uploaded health documents</p>
+  </div>
+  <a href="{% url 'upload_record' %}"
+     class="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition">
+    + Upload New
+  </a>
+</div>
+
+<!-- Records Table -->
+<div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
+          <th class="px-6 py-4">Record Title</th>
+          <th class="px-6 py-4">File</th>
+          <th class="px-6 py-4">Uploaded On</th>
+          <th class="px-6 py-4">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for record in records %}
+          <tr class="hover:bg-gray-50">
+
+            <!-- Title + Icon -->
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <span class="font-medium text-gray-800">{{ record.title }}</span>
+              </div>
+            </td>
+
+            <!-- Filename -->
+            <td class="px-6 py-4 text-gray-500 text-xs">{{ record.filename }}</td>
+
+            <!-- Date -->
+            <td class="px-6 py-4 text-gray-500">{{ record.uploaded_at|date:"M d, Y" }}</td>
+
+            <!-- Action Buttons -->
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-2">
+
+                <!-- View (opens in new tab) -->
+                <a href="{{ record.file.url }}" target="_blank"
+                   title="View file in browser"
+                   class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-200 transition">
+                  👁 View
+                </a>
+
+                <!-- Download (forces file download) -->
+                <a href="{% url 'download_record' record.id %}"
+                   title="Download this file"
+                   class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-lg hover:bg-blue-100 transition">
+                  ⬇ Download
+                </a>
+
+                <!-- Edit (change title or replace file) -->
+                <a href="{% url 'edit_record' record.id %}"
+                   title="Edit this record"
+                   class="px-3 py-1.5 bg-yellow-50 text-yellow-700 text-xs font-medium rounded-lg hover:bg-yellow-100 transition">
+                  ✏ Edit
+                </a>
+
+                <!-- Delete (goes to confirmation page) -->
+                <a href="{% url 'delete_record' record.id %}"
+                   title="Delete this record"
+                   class="px-3 py-1.5 bg-red-50 text-red-700 text-xs font-medium rounded-lg hover:bg-red-100 transition">
+                  🗑 Delete
+                </a>
+
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="text-center py-12 text-gray-400">
+              <p class="text-lg mb-2">📂</p>
+              <p>No medical records uploaded yet.</p>
+              <a href="{% url 'upload_record' %}" class="text-teal-600 text-sm font-medium hover:underline mt-1 block">
+                Upload your first record →
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

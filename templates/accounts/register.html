@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — Docsy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'DM Sans', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-12">
+
+  <div class="w-full max-w-md">
+
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2">
+        <div class="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+        <span class="text-2xl font-bold text-gray-900">Docsy</span>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+      <h1 class="text-2xl font-bold text-gray-900 mb-1">Create an account</h1>
+      <p class="text-gray-500 text-sm mb-6">Join Docsy to manage your health records</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="mb-4 px-4 py-3 rounded-lg text-sm
+            {% if message.tags == 'error' %}bg-red-50 text-red-700{% else %}bg-teal-50 text-teal-700{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+
+      <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Password 1 -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          {% for error in form.password1.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Password 2 -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {% for error in form.password2.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <!-- Role selector -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.role.label }}</label>
+          <!--
+            id="id_role" — JavaScript watches this dropdown.
+            When value changes to 'doctor', it reveals the certificate field below.
+          -->
+          {{ form.role }}
+          {% for error in form.role.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <!--
+          Certificate upload field — hidden by default.
+          JavaScript shows it when role = 'doctor' is selected.
+          The 'required' attribute is added/removed by JS as well.
+
+          Even if JS is disabled, Django's server-side clean() will still
+          enforce the certificate requirement for doctors.
+        -->
+        <div id="certificate-field" class="hidden">
+          <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+
+            <!-- Header -->
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-blue-800">
+                  Medical Certificate
+                  <span class="text-red-500 ml-1">*</span>
+                </p>
+                <p class="text-xs text-blue-600">Required for doctor accounts</p>
+              </div>
+            </div>
+
+            <!-- File input -->
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              {{ form.certificate.label }}
+            </label>
+            {{ form.certificate }}
+
+            <!-- Error messages (shown if Django validation fails) -->
+            {% for error in form.certificate.errors %}
+              <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+            {% endfor %}
+
+            <p class="text-xs text-blue-600 mt-2">
+              📋 Accepted formats: PDF, JPG, PNG &nbsp;|&nbsp;
+              🔒 This will be reviewed by our admin before your account is activated
+            </p>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg transition text-sm mt-2">
+          Create Account
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-gray-500 mt-6">
+        Already have an account?
+        <a href="{% url 'login' %}" class="text-teal-600 font-medium hover:underline">Sign in</a>
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    const roleSelect   = document.getElementById('id_role');
+    const certField    = document.getElementById('certificate-field');
+    const certInput    = document.getElementById('id_certificate');
+
+    function toggleCertificate() {
+      if (roleSelect.value === 'doctor') {
+        certField.classList.remove('hidden');  // show the box
+        certInput.required = true;             // make it required in the browser
+      } else {
+        certField.classList.add('hidden');     // hide the box
+        certInput.required = false;            // not required for patients
+        certInput.value    = '';               // clear any selected file
+      }
+    }
+
+    // Run on page load (handles the case where the form was re-rendered
+    // with 'doctor' already selected after a failed submission)
+    toggleCertificate();
+
+    // Run every time the role dropdown changes
+    roleSelect.addEventListener('change', toggleCertificate);
+  </script>
+
+</body>
+</html>
